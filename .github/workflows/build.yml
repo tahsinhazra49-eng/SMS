@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: user
+            file: index.html
+            id: com.myapp.user
+            label: My App
+          - name: admin
+            file: admin.html
+            id: com.myapp.admin
+            label: My Admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Copy web files
+        run: |
+          mkdir www
+          find . -maxdepth 1 -type f \( -name '*.css' -o -name '*.js' -o -name '*.png' -o -name '*.jpg' -o -name '*.svg' \) -exec cp {} www/ \;
+          cp "${{ matrix.file }}" www/index.html
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/android@8
+          npm install -D @capacitor/cli@8
+          npx cap init "${{ matrix.label }}" "${{ matrix.id }}" --web-dir www
+          npx cap add android
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
