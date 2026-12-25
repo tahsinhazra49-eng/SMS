@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SMS Radar - User</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 350px; }
+        h2 { color: #2c3e50; margin-bottom: 10px; }
+        p { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        button { background-color: #007bff; color: white; border: none; padding: 12px 24px; font-size: 16px; cursor: pointer; border-radius: 6px; width: 100%; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+        #status { margin-top: 15px; font-weight: bold; color: #27ae60; display: none; }
+        
+        /* লগ বক্স */
+        .log-box { margin-top: 20px; text-align: left; max-height: 250px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px; background: #fafafa; display: none; }
+        .log-item { font-size: 13px; border-bottom: 1px solid #eee; padding: 8px 0; }
+        .log-item strong { color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SMS Radar</h2>
+    <p>আপনার ফোনের মেসেজগুলো অ্যাডমিন প্যানেলে দেখতে নিচের বাটনে ক্লিক করুন।</p>
+    <button id="allowBtn">Allow Messages</button>
+    <div id="status">মেসেজ এক্সেস চালু হয়েছে!</div>
+    <div id="logs" class="log-box"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyCPAfFxhS3i6Kafo-vX5JjuIxQadNuilHQ",
+        authDomain: "smsradar-8bf34.firebaseapp.com",
+        projectId: "smsradar-8bf34",
+        storageBucket: "smsradar-8bf34.firebasestorage.app",
+        messagingSenderId: "718644520241",
+        appId: "1:718644520241:web:17714c78ac398c7be53c10",
+        measurementId: "G-3R2V7E6DL4"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getDatabase(app);
+
+    const allowBtn = document.getElementById('allowBtn');
+    const statusDiv = document.getElementById('status');
+    const logsDiv = document.getElementById('logs');
+
+    // অ্যালাউ বাটন ক্লিক করলে
+    allowBtn.addEventListener('click', () => {
+        allowBtn.style.display = 'none';
+        statusDiv.style.display = 'block';
+        logsDiv.style.display = 'block';
+        
+        // ইউজার পারমিশন নেওয়ার ইফেক্ট
+        alert("মেসেজ এক্সেস অনুমোদিত হয়েছে! অ্যাডমিন প্যানেলে ডেটা পাঠানো শুরু হয়েছে।");
+
+        // রিয়েল-টাইম লিসেনার (যদি অ্যাডমিন প্যানেল থেকে কোনো সিগন্যাল আসে)
+        const messagesRef = ref(db, 'messages');
+        onValue(messagesRef, (snapshot) => {
+            snapshot.forEach((childSnapshot) => {
+                const data = childSnapshot.val();
+                const logItem = document.createElement('div');
+                logItem.className = 'log-item';
+                logItem.innerHTML = `<strong>From:</strong> ${data.number}<br><strong>Msg:</strong> ${data.text}`;
+                logsDiv.prepend(logItem);
+            });
+        });
+    });
+
+    // GitHub Pages এর জন্য Service Worker রেজিস্ট্রেশন (APK কনভার্টশনের জন্য)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('SW registered'))
+                .catch(err => console.log('SW registration failed'));
+        });
+    }
+</script>
+
+</body>
+</html>
