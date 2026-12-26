@@ -1,1 +1,30 @@
-
+{
+  "project_info": {
+    "project_number": "718644520241",
+    "firebase_url": "https://smsradar-8bf34-default-rtdb.firebaseio.com",
+    "project_id": "smsradar-8bf34",
+    "storage_bucket": "smsradar-8bf34.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:718644520241:android:5f4364e9a8fff6d4e53c10",
+        "android_client_info": {
+          "package_name": "com.kp.radar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlvkJwXg7cj26K-RI9mmen13jk6daKBkM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
